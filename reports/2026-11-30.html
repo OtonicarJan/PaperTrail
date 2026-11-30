@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PaperTrail — November 30, 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #F7F7F5;
+    --surface:   #FFFFFF;
+    --text:      #1A1A2E;
+    --body:      #374151;
+    --muted:     #6B7280;
+    --accent:    #2D6A4F;
+    --accent-bg: #E3F0E9;
+    --border:    #E5E7EB;
+    --high:      #2D6A4F;
+    --mid:       #D97706;
+    --low:       #DC2626;
+    --badge-bg:  #EEF2FF;
+    --badge-fg:  #4338CA;
+    --pre-bg:    #FEF3C7;
+    --pre-fg:    #92400E;
+    --mark:      #FDE68A;
+    --star:      #D97706;
+    --shadow:    rgba(0,0,0,0.07);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg:        #14161B;
+      --surface:   #1C1F26;
+      --text:      #ECEDEF;
+      --body:      #C9CCD3;
+      --muted:     #9097A3;
+      --accent:    #6FC69A;
+      --accent-bg: #1F3A2D;
+      --border:    #2D313A;
+      --high:      #6FC69A;
+      --mid:       #F0A93B;
+      --low:       #F07171;
+      --badge-bg:  #262B45;
+      --badge-fg:  #A5B4FC;
+      --pre-bg:    #3A2F14;
+      --pre-fg:    #F5C969;
+      --mark:      #5C4A12;
+      --star:      #F0A93B;
+      --shadow:    rgba(0,0,0,0.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg:        #14161B;
+    --surface:   #1C1F26;
+    --text:      #ECEDEF;
+    --body:      #C9CCD3;
+    --muted:     #9097A3;
+    --accent:    #6FC69A;
+    --accent-bg: #1F3A2D;
+    --border:    #2D313A;
+    --high:      #6FC69A;
+    --mid:       #F0A93B;
+    --low:       #F07171;
+    --badge-bg:  #262B45;
+    --badge-fg:  #A5B4FC;
+    --pre-bg:    #3A2F14;
+    --pre-fg:    #F5C969;
+    --mark:      #5C4A12;
+    --star:      #F0A93B;
+    --shadow:    rgba(0,0,0,0.35);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .page { max-width: 780px; margin: 0 auto; }
+  button, input, select { font: inherit; color: inherit; }
+
+  /* ── Header ── */
+  header { margin-bottom: 1.25rem; }
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+  }
+  .logo span { color: var(--text); }
+  .head-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; }
+  .weeks { display: flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; }
+  .weeks select {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 6px; padding: 0.3rem 0.5rem; font-size: 0.82rem; max-width: 62vw;
+  }
+  .wk-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); text-decoration: none; font-size: 1.1rem; line-height: 1;
+  }
+  .wk-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .wk-btn[aria-disabled="true"] { opacity: 0.35; pointer-events: none; }
+  .weeks .linkish { text-decoration: none; white-space: nowrap; }
+  .imported-note { color: var(--muted); font-size: 0.78rem; margin-top: 0.25rem; }
+  .meta { margin-top: 0.4rem; color: var(--muted); font-size: 0.85rem; }
+
+  /* ── Controls ── */
+  .controls {
+    position: sticky; top: 0; z-index: 5;
+    background: var(--bg);
+    padding: 0.75rem 0 0.9rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 0.6rem;
+  }
+  .search {
+    width: 100%;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    font-size: 0.9rem;
+  }
+  .search-row { display: flex; gap: 0.5rem; align-items: stretch; }
+  .search-row .search { flex: 1; min-width: 0; }
+  .search-row .seg button { padding: 0 0.75rem; white-space: nowrap; }
+  .week-tag {
+    font-size: 0.72rem; font-weight: 500; color: var(--accent);
+    text-decoration: none; border-bottom: 1px dotted currentColor;
+  }
+  .week-tag:hover { border-bottom-style: solid; }
+  .more-btn {
+    align-self: center; margin-top: 0.25rem;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 0.45rem 1.1rem; font-size: 0.85rem; cursor: pointer; color: var(--accent);
+  }
+  .more-btn:hover { border-color: var(--accent); }
+  .search:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .row { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; font-size: 0.82rem; color: var(--muted); }
+  .row label { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .row select {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 6px; padding: 0.2rem 0.4rem; font-size: 0.82rem;
+  }
+  .row input[type=range] { accent-color: var(--accent); width: 110px; }
+  .row input[type=checkbox] { accent-color: var(--accent); }
+  .min-val { font-variant-numeric: tabular-nums; color: var(--text); font-weight: 500; min-width: 2.2em; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 0.74rem; font-weight: 500;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  .chip .n { opacity: 0.7; margin-left: 0.25rem; font-variant-numeric: tabular-nums; }
+
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .seg button {
+    background: var(--surface); border: none; padding: 0.2rem 0.65rem;
+    font-size: 0.8rem; cursor: pointer; color: var(--muted);
+  }
+  .seg button + button { border-left: 1px solid var(--border); }
+  .seg button[aria-pressed="true"] { background: var(--accent-bg); color: var(--accent); font-weight: 600; }
+
+  .status { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+  .linkish { background: none; border: none; color: var(--accent); cursor: pointer; font-size: 0.8rem; font-weight: 500; }
+  .linkish:hover { text-decoration: underline; }
+
+  /* ── Cards ── */
+  .papers { display: flex; flex-direction: column; gap: 1rem; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--score-color, var(--border));
+    border-radius: 0 8px 8px 0;
+    padding: 1.25rem 1.5rem 1rem;
+    transition: box-shadow 0.15s ease, opacity 0.15s ease;
+  }
+  .card:hover { box-shadow: 0 4px 16px var(--shadow); }
+  .card.is-read { opacity: 0.55; }
+  .card.is-read:hover { opacity: 1; }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .title {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--text);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .title:hover { color: var(--accent); }
+
+  /* Score pill + bar */
+  .score-block { flex-shrink: 0; text-align: right; min-width: 48px; }
+  .score-pill {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--score-color);
+    font-variant-numeric: tabular-nums;
+  }
+  .score-bar-track {
+    width: 48px; height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-top: 4px;
+  }
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--score-color);
+  }
+
+  .card-meta {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 0.6rem;
+    display: flex; flex-wrap: wrap; gap: 0.3rem 0.75rem;
+    align-items: center;
+  }
+  .badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.1rem 0.45rem;
+    border-radius: 4px;
+    background: var(--badge-bg);
+    color: var(--badge-fg);
+  }
+  .badge.preprint { background: var(--pre-bg); color: var(--pre-fg); }
+
+  .abstract {
+    font-size: 0.875rem;
+    color: var(--body);
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+  }
+  mark { background: var(--mark); color: inherit; border-radius: 2px; padding: 0 1px; }
+  .toggle-btn {
+    background: none; border: none; cursor: pointer;
+    color: var(--accent); font-size: 0.8rem; font-weight: 500;
+    padding: 0; margin-top: 0.3rem; display: block;
+  }
+  .toggle-btn:hover { text-decoration: underline; }
+
+  .card-foot {
+    margin-top: 0.7rem;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem;
+    font-size: 0.78rem;
+  }
+  .matched { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-right: auto; }
+  .matched .kw {
+    background: var(--accent-bg); color: var(--accent);
+    font-size: 0.7rem; font-weight: 500;
+    padding: 0.05rem 0.5rem; border-radius: 999px;
+    border: none; cursor: pointer;
+  }
+  .act {
+    background: none; border: none; cursor: pointer;
+    color: var(--muted); font-size: 0.78rem; padding: 0.1rem 0;
+    display: inline-flex; align-items: center; gap: 0.25rem;
+  }
+  .act:hover { color: var(--accent); }
+  .act.on { color: var(--star); }
+  .act.read-on { color: var(--accent); }
+  .act svg { width: 14px; height: 14px; }
+  .doi-link { color: var(--muted); text-decoration: none; }
+  .doi-link:hover { color: var(--accent); }
+
+  .empty {
+    text-align: center; color: var(--muted); font-size: 0.9rem;
+    padding: 3rem 1rem; border: 1px dashed var(--border); border-radius: 8px;
+  }
+
+  /* ── Footer ── */
+  footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 560px) {
+    .search-row { flex-direction: column; }
+    .search-row .seg button { flex: 1; padding: 0.3rem 0.5rem; }
+    body { padding: 1.25rem 1rem 3rem; }
+    .card { padding: 1rem 1rem 0.85rem; }
+    .controls { position: static; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <div class="head-row">
+    <div class="logo">Paper<span>Trail</span></div>
+    <nav class="weeks" id="weeks" aria-label="Weekly reports" hidden>
+      <a class="wk-btn" id="prev" title="Previous week  ( [ )" aria-label="Previous week">‹</a>
+      <select id="week" aria-label="Choose week"></select>
+      <a class="wk-btn" id="next" title="Next week  ( ] )" aria-label="Next week">›</a>
+      <a class="linkish" id="latest">Latest →</a>
+    </nav>
+  </div>
+  <div class="meta" id="meta"></div>
+</header>
+
+<div class="controls">
+  <div class="search-row">
+    <input class="search" id="q" type="search" placeholder="Search papers, authors, journals…" autocomplete="off">
+    <div class="seg" id="scope" role="group" aria-label="Search scope">
+      <button data-scope="week" aria-pressed="true">This week</button>
+      <button data-scope="all">All weeks</button>
+    </div>
+  </div>
+  <div class="row">
+    <div class="seg" id="view" role="group" aria-label="View">
+      <button data-view="all" aria-pressed="true">All</button>
+      <button data-view="unread">Unread</button>
+      <button data-view="starred">Starred <span id="star-n"></span></button>
+    </div>
+    <label>Sort
+      <select id="sort">
+        <option value="score">Relevance</option>
+        <option value="date">Newest</option>
+        <option value="if">Impact factor</option>
+      </select>
+    </label>
+    <label>Min score
+      <input id="min" type="range" min="0" max="1" step="0.01">
+      <span class="min-val" id="min-val"></span>
+    </label>
+  </div>
+  <div class="chips" id="sources" aria-label="Sources"></div>
+  <div class="chips" id="keywords" aria-label="Keywords"></div>
+  <div class="status">
+    <span id="count" aria-live="polite"></span>
+    <span>
+      <button class="linkish" id="export" hidden>Export starred</button>
+      <button class="linkish" id="reset" hidden>Clear filters</button>
+    </span>
+  </div>
+</div>
+
+<div class="papers" id="papers"></div>
+
+<footer id="footer"></footer>
+
+</div>
+
+<script id="data" type="application/json">{"date": "2026-11-30", "generated": "November 30, 2026", "days": 7, "sources": ["arxiv", "biorxiv", "pubmed"], "keywords": ["tumor evolution", "clonal evolution", "chromosomal instability", "CIN", "aneuploidy", "genomic instability", "digital pathology", "histopathology", "genomics", "cancer"], "threshold": 0.4, "total": 27, "papers": [{"id": "https://www.biorxiv.org/content/10.64898/2026.11.14.766691", "title": "Ecological Feedback Dimensionality and Trade-Off Shape Govern Cancer Phenotypic Diversification", "abstract": "Cancer cells face a variety of trade-offs in their microenvironment, from competition vs. colonization to immune evasion vs. rapid proliferation. Whether such trade-offs drive cancer cell populations to a single optimal phenotype or to a stable coexistence of phenotypes depends on the trade-off's shape and the number of independent ecological feedbacks that cells impose on each other and on their environment. We introduce trade-off and invasion plots (TIPs), a geometric tool from adaptive dynamics that determines the evolutionary outcome from the curvature of a trade-off relative to a pair of invasion boundaries, to cancer and ground our analysis in simple consumer-resource metabolic models. We show that the dimension of the ecological feedback determines whether diversification can occur: a one-dimensional feedback leads to monomorphism, whereas a two-dimensional feedback can promote evolutionary branching to a stable dimorphism. Furthermore, we show that the curvature of the allocation trade-off governs whether a single metabolic generalist (attractor), a stable dimorphism of specialists (evolutionary branching), or a single specialist (repellor) occurs. Both results are cancer-specific instances of long-established principles in theoretical ecology, namely the bound that the dimension of the feedback environment places on coexistence, and the fitness-set geometry relating trade-off curvature to specialization. Our contribution therefore primarily lies in bringing this mature eco-evolutionary machinery to bear on intratumoral heterogeneity.", "authors": "Bukkuri, A.; Barabas, G.", "date": "2026-11-25", "source": "biorxiv", "journal": "preprint", "if": null, "score": 0.656, "score_semantic": 0.656, "score_lexical": 0.8937, "matched": ["cancer"]}, {"id": "https://doi.org/10.1038/s41467-026-79106-3", "title": "Cancer-associated fibroblasts as architects of tumor immune geography and lymphoid organization.", "abstract": "Cancer-associated fibroblasts (CAFs) shape how immune cells are organized within tumors and either support or hinder the formation of immune niches associated with clinical outcomes and treatment response known as tertiary lymphoid structures (TLSs). Some CAF states support immune-cell recruitment and TLS establishment, whereas others create dense, fibrotic environments that restrict immune organization. Importantly, the presence of TLSs does not by itself indicate antitumor immunity. Their function depends on surrounding CAFs, extracellular matrix, and blood and lymphatic vessels. In this Review, we argue that the TLS-CAF axis is a key determinant of antitumor immunity, highlighting a potential therapeutic opportunity for selective stromal reprogramming.", "authors": "Hsu CH, Reveron-Thornton RF, Sivasubramanian R, Longaker MT, Delitto D, Foster DS", "date": "2026-Nov-09", "source": "PubMed", "journal": "Nature communications", "if": 14.7, "score": 0.6509, "score_semantic": 0.6509, "score_lexical": 0.7944, "matched": ["cancer"]}, {"id": "https://www.biorxiv.org/content/10.64898/2026.11.25.769362", "title": "Tumor2Line: population-aware tumor-cell line alignment for cancer cell line selection", "abstract": "Abstract Cancer cell lines are widely used in cancer research and drug development, yet their representativeness of patient tumors varies across models and biological contexts. Here, we introduce Tumor2Line, a population-aware framework that reframes cancer cell-line selection as an alignment problem between tumor and cell-line populations using unbalanced optimal transport. Tumor2Line improved the recovery of documented tumor-cell line pairs over conventional similarity-based approaches. Systematic analysis across 22 cancer lineages revealed that tumor-cell-intrinsic programs were generally better preserved, whereas programs with greater tumor microenvironment dependence showed lower fidelity. Furthermore, Tumor2Line-selected cell lines showed drug-sensitivity patterns associated with clinical treatment outcomes and improved concordance in genetic dependency profiles with patient-derived organoids. These findings provide a basis for more informed selection of cancer cell-line models and help researchers interpret preclinical findings in the context of model-specific representational fidelity. Tumor2Line is available at https://github.com/Duan-Lab1/Tumor2Line Keywords: Cancer cell lines; Tumor-cell line alignment; Population-aware modeling; Cancer model fidelity; Optimal transport", "authors": "Duan, B.; Zou, H.; Zhao, Z.; Zhu, X.; Luo, M.", "date": "2026-11-27", "source": "biorxiv", "journal": "preprint", "if": null, "score": 0.6338, "score_semantic": 0.6338, "score_lexical": 1.0, "matched": ["cancer"]}, {"id": "http://arxiv.org/abs/2611.31451v2", "title": "A multimodal foundation model for tissue proteomics and morphology in cancer", "abstract": "Cancer diagnosis, prognosis, and treatment decisions increasingly rely on integrating tissue morphology with specific molecular readouts of the tumor and its microenvironment. H&E histopathology provides scalable morphology, whereas multiplex spatial proteomics quantifies dozens of proteins in situ with spatial context, but remains selectively deployed, often with different marker panels across cohorts. This creates a translational bottleneck: most patients lack high-depth molecular profiling, and existing models rarely integrate morphology and spatial molecular data in a single framework. We present VirTues-M2, a multimodal foundation model that jointly learns from H&E and spatial proteomics using a novel vision transformer-based architecture. By encoding marker identity during pretraining, VirTues-M2 is robust to missing modalities, imperfect modality pairing or registration, and variable marker panels, enabling unified inference for tissue phenotyping, panoptic cell segmentation, virtual staining, annotation-free biomarker discovery, and reinforcement learning-based adaptive marker panel selection to reduce assay burden. As a concrete demonstration of translational utility, in a newly collected cohort of 1,053 treatment-naive non-small-cell lung cancer (NSCLC) patients with paired spatial proteomics and H&E, VirTues-M2 discovers high-risk and low-risk tissue signatures that stratify overall survival in both the discovery cohort and an independent validation cohort, outperforming current state-of-the-art stratification schemes; all enabled by VirTues-M2's ability to jointly analyze both modalities within a single model.", "authors": "Benedikt von Querfurth, Lukas Klein, Cédric Vincent-Cuaz, Eeshaan Jain, Yexiang Cheng, Johann Wenckstern, Phil F. Cheng, Petros Liakopoulos, Olivier Michielin, Martina Haberecker, Andreas Wicki, Pascal Frossard, Charlotte Bunne", "date": "2026-11-23", "source": "arXiv", "journal": "preprint", "if": null, "score": 0.631, "score_semantic": 0.631, "score_lexical": 0.778, "matched": ["histopathology", "cancer"]}, {"id": "https://www.biorxiv.org/content/10.64898/2026.11.25.769235", "title": "Stk11 deficiency promotes tumor CXCL16 secretion and a CXCL16-dependent expansion of Aregpos CXCR6pos Vγ6 γδT17 in lung cancer", "abstract": "IL-17-producing gamma delta ({gamma}{delta}T17) T cells can promote tumor growth and metastasis. How the tumor microenvironment controls the activation, expansion, and function of {gamma}{delta}T17 in different cancers remains unclear. Using an autochthonous model of KrasG12D/Stk11-driven lung adenocarcinoma coupled with scRNAseq and V(D)J profiling, we found that KrasG12DStk11-loss tumors induced a rapid expansion of lung CXCR6+ V{gamma}4 and amphiregulin-expressing CXCR6+ V{gamma}6{gamma}{delta}T17 cells. Single-cell immune profiling of the KrasG12DStk11-loss tumors revealed a prominent Krt8+ alveolar epithelial cell (KAC) tumor subtype enriched in a number of immune-relevant genes, including Cxcl16 and its sheddase Adam10, and in vitro culture revealed that KACs, but not their normal epithelial cell counterparts, secreted CXCL16. Finally, we found that in vivo blockade of CXCL16 inhibited the expansion of lung V{gamma}6+ {gamma}{delta}T17 in response to KrasG12DStk11-loss tumors. Together, these data suggest that Stk11 loss promotes a CXCL16-secreting Krt8+ KAC tumor subtype, and that CXCL16-CXCR6 interactions are necessary to drive the expansion of pro-tumor {gamma}{delta}T17 cells in lung cancer.", "authors": "Horrigan, K. J.; Ragusa, J. M.; Mistri, S. K.; Dienz, O.; Hilton, B. M.; Lenahan, S. M.; Racela, A. R.; Deming, P. B.; Janssen-Heininger, Y. M. W.; Seward, D. J.; Poynter, M. E.; Boyson, J. E.", "date": "2026-11-27", "source": "biorxiv", "journal": "preprint", "if": null, "score": 0.6235, "score_semantic": 0.6235, "score_lexical": 0.6967, "matched": ["cancer"]}, {"id": "https://doi.org/10.1186/s13073-026-01731-w", "title": "FastCNV: fast and accurate copy number variation prediction from high-definition spatial transcriptomics and scRNA-seq data.", "abstract": "Predicting DNA copy number variations (CNVs) from spatial transcriptomics (ST), including Visium HD, or single-cell RNA-sequencing (scRNA-seq) data helps to distinguish malignant from non-malignant cells and to characterize the clonal architecture of tumor cells. Though there are existing methods of CNV analysis, they are often limited by slow speed, high memory consumption, lower accuracy in the absence of a reference for diploid cells, lower sensitivity at low read counts, and no support for clonal tree construction. To overcome these issues, we developed the R package fastCNV for detecting CNVs from ST, including Visium HD, or scRNA-seq data. FastCNV pools diploid references across samples and, within each sample, aggregates similar spots or cells with few reads into meta spots or cells. It automatically builds a clonality tree, and runs several times faster than other methods while using less memory. To measure the accuracy of fastCNV, we used 117 cancer cell line samples with both scRNA-seq and bulk whole-exome sequencing (WES) data. FastCNV identified CNVs highly correlated to those calculated from WES data (median correlation above 0.75), showing a significant improvement as compared to other methods such as inferCNV. Notably, fastCNV enables, for the first time, the analysis of CNVs from the Visium HD spatial transcriptomics technology. Applied to Visium HD breast cancer ST data, fastCNV identifies tumor subclones tightly related to different histologies, linking specific genetic aberrations to tumor progression. FastCNV is a significant improvement on existing R methods for CNV detection from ST, including Visium HD, or scRNA-seq data in terms of speed, memory usage, sensitivity and accuracy. This highlights its potential to advance cancer research and personalized medicine. FastCNV is available at https://github.com/bioinfo-MUST/fastCNV .", "authors": "Cabrejas G, Sroussi M, Croizer H, Cazelles A, Salaün N, Jerman L, Hirsch TZ, Mouillet-Richard S, Laurent-Puig P, Groeneveld C, de Reyniès A", "date": "2026-Aug-29", "source": "PubMed", "journal": "Genome medicine", "if": 10.4, "score": 0.6159, "score_semantic": 0.6159, "score_lexical": 0.7319, "matched": ["cancer"]}, {"id": "https://doi.org/10.1038/s41586-026-11301-0", "title": "Heterogeneity co-evolves with architecture to determine colon cancer outcome.", "abstract": "Intratumoural heterogeneity, originating from genetic, epigenetic and phenotypic diversity, is pervasive in cancer and a fundamental barrier to curative treatment1,2. How these heterogeneous cell states emerge and co-evolve within tumours remains poorly understood. Here we develop a deep-learning framework that quantifies colorectal cancer tissue architecture and nuclear morphology at subcellular resolution to predict patient outcome. Integrating this with spatial transcriptomics, multiplex immunofluorescence and patient-derived organoids, we identify a co-evolutionary relationship between tumour architecture and cancer cell states. We identify architectural interfaces in colorectal cancer that drive cell state diversification by promoting distinct cancer stem cell programmes. Specifically, tissue fragmentation generates compressive forces that activate YAP, suppressing classical stem cell programmes and inducing fetal/regenerative stem cell states that initially manifest as hybrid states with features of partial epithelial-to-mesenchymal transition (EMT). Subsequent tumour-stroma communication through TGFβ diversifies these into distinct stem cell and EMT states. Reciprocally, β-catenin activity tunes tumour cell responsiveness to architectural cues. Collectively, this work identifies a feedforward loop between cell states and tissue architecture that drives cancer heterogeneity and cell state diversification. Machine-learning-based analyses harness this co-dependency, independently of mutational status or cancer stage, to predict patient outcome.", "authors": "Bertillot F, Hervé S, Outla Z, Sever T, Drobjazko N, El Gendi M, Binner M, Hernandez MO, Kedei N, Kruse K, Erkan EP, Punovuori K, Pellinen T, Ahtiainen M, Böhm J, Mecklin JP, Mäkinen MJ, Haglund C, Hagström J, Nikolaev M, Gjorevski N, Väyrynen JP, Najumudeen AK, Lütolf M, Seppälä TT, Wickström SA, Miroshnikova YA", "date": "2026-Nov-25", "source": "PubMed", "journal": "Nature", "if": 50.5, "score": 0.6142, "score_semantic": 0.6142, "score_lexical": 0.9873, "matched": ["cancer"]}, {"id": "https://www.biorxiv.org/content/10.64898/2026.11.20.768195", "title": "Monolayer, Spheroid, and Organoid Formats Elicit Proteomic States that Couple Organelle Organization to Metabolic Vulnerabilities", "abstract": "Three-dimensional (3D) cell culture systems are becoming more widely applied to model tissue organization, disease progression, and therapeutic response. Yet, the molecular characteristics that distinguish organoids and spheroids from conventional monolayer culture are incompletely defined. Here, using tumorigenic organoid models of high-grade serous tubo-ovarian cancer (HGSC), we establish a quantitative proteomic resource that reveals how cell architecture and media independently but jointly shape the cellular state in organoids, spheroids, and monolayers. We further pursue HGSC subtype-enriched features within this framework and identify that a poor prognosis-associated genotype with reported paclitaxel hypersensitivity, Trp53-/-;Pten-/-;Nf1-/- (PPN), is marked by increased microtubule-associated proteins, lipid-associated factors, and mitochondrial remodeling. PPN cells displayed clustered lipid droplets, whereby mitochondria-ER tethering increased. Relative to Trp53-/- (P) and a frequent HGSC genotype, Trp53-/-;Brca1+/-;MycOE (PBM), live-cell imaging showed that PPN exhibits the highest degree of stable mitochondria-ER encapsulations, coincident with fission-biased mitochondria and a high-flux respiratory state. Disruption of the mitochondria-ER contact protein PTPIP51 reduced lipid droplet clustering in the PPN state. Because cytomegalovirus is known to exploit host mitochondria remodeling, mitochondria-ER contacts, and metabolic output during infection, we tested whether this pre-existing host configuration is associated with cytomegalovirus permissiveness. PPN organoids exhibited greater murine cytomegalovirus infection and infectious output than matched monolayers or PBM. Together, these data define a resource of distinct protein characteristics between matched monolayer, spheroid, and organoid systems that should be considered for experimental design. We also uncover a mechanistic axis connecting 3D architecture, organelle contacts, metabolism, drug response, and viral permissiveness.", "authors": "Lum, K. K.; Pundel, O. J.; Hofstadter, W. A.; Muroski, J. M.; Johnson, I. A.; Neel, B. G.; Cristea, I. M.", "date": "2026-11-23", "source": "biorxiv", "journal": "preprint", "if": null, "score": 0.608, "score_semantic": 0.608, "score_lexical": 0.4422, "matched": ["cancer"]}, {"id": "http://arxiv.org/abs/2611.31536v1", "title": "Tempering and few-shot calibration of pathology foundation models improve digital biomarker reproducibility across slide scanners", "abstract": "Pathology foundation models underpin a growing number of histology-based cancer biomarkers, but sensitivity to slide scanner-specific image signatures degrades cross-center reliability and reproducibility. We developed a foundation model fine-tuning method that improved consistency in head-and-neck cancer human papillomavirus (HPV) prediction, colorectal cancer microsatellite instability (MSI) identification, prostate cancer grading and breast cancer phenotyping. This tempering method decreased cross-scanner prediction differences by 67.5% for HPV (95% CI 59.0-73.9%), 69.3% for MSI (95% CI 51.9-76.5%) and 63.4%-81.2% for breast signatures. Cross-scanner prostate grade agreement rose from 42.5% to 92.7%. Under full scanner-HPV confounding during training, AUROC fell from 0.80 to 0.68 with original model features but only from 0.86 to 0.84 with tempering. Unlike post hoc feature calibration, tempering used only public data yet matched or exceeded on-site calibration. These findings support tempering to reduce scanner dependence of pathology foundation models.", "authors": "Frank T Wen, Kyler Rosen, Siddhi Ramesh, Michael Koo, Sara Kochanny, Sasha Jain-Liu, Emma Dyer, Alexander T Pearson, James M Dolezal", "date": "2026-11-23", "source": "arXiv", "journal": "preprint", "if": null, "score": 0.5864, "score_semantic": 0.5864, "score_lexical": 0.9303, "matched": ["digital pathology", "cancer"]}, {"id": "https://www.biorxiv.org/content/10.64898/2026.11.20.767624", "title": "Non-invasive detection of tissue clonal mosaicism in chronic disease", "abstract": "Liquid biopsy has transformed our ability to non-invasively interrogate the somatic genome, but its reach has been largely confined to fetal genetics in prenatal testing and tumor genetics in cancer. Clonal mosaicism (CM) pervades non-malignant solid tissues, where somatic driver mutations expand under specific selective pressures and may shape the course of chronic illness. Access to this biology has been limited to invasive tissue biopsies, restricting the field to small cohorts and single time points, and has precluded large-scale, clinically-linked analyses. Here, ultra-sensitive cell-free DNA (cfDNA) sequencing of patients with chronic liver disease revealed genome-wide somatic variants from matched liver biopsies at plasma fractions comparable to those of cancers (10^-4 - 10^-5), with signal corresponding to variants from spatially and phylogenetically related clones. A biopsy-naive targeted panel detected pathogenic variants in chronic liver disease driver genes in 81.5% patients with chronic liver disease, undetectable in controls, with stage-specific enrichment of ACVR2A in early disease and clearance of liver-derived signal following transplant. Extending the framework to inflammatory bowel disease (IBD), we detect clonal expansions of IBD driver genes in active ulcerative colitis, and observe greater detection in patients with pancolitis versus more localized disease. Together, these results open a new domain for cfDNA genetics beyond cancer and prenatal genetics, the non-invasive interrogation of somatic evolution in chronic disease, and establish a framework for the large-cohort, longitudinal, clinically linked studies of solid-tissue CM that has been inaccessible to the field.", "authors": "Rajagopalan, S.; Li, B.; Cheng, A. P.; Torra I Benach, M.; Brzozowska, N.; Zinno, J.; D'Avino, A. R.; Botella, T.; Driscoll, W.; Rasmussen, A.; Lu, W. S.; Pelt, J.; Furatero, R.; Runnels, A.; Wolin, E.; Rusinek, I.; Jaimovich, A.; Martin, C. C.; Garri, W.; Parkes, M.; Ashwin, E.; Robineau, J.; Zhu, M.; Arvind, A.; Shubin, A.; Wang, M.; Hsieh, D.; Singal, A.; Patel, M.; Potenski, C.; Widman, A. J.; Rouhani, F. J.; Hoare, M.; Abreu, M.; Campbell, P.; Raine, T.; Anderson, C. A.; Barnes, E.; Zhu, H.; Landau, D. A.", "date": "2026-11-23", "source": "biorxiv", "journal": "preprint", "if": null, "score": 0.5862, "score_semantic": 0.5862, "score_lexical": 0.7476, "matched": ["tumor evolution", "clonal evolution", "cancer"]}, {"id": "https://www.medrxiv.org/content/10.64898/2026.11.20.26368414", "title": "Aneuploidy and structural genome complexity beyond the EWSR1 fusion is associated with evolution and outcome in clear cell sarcoma", "abstract": "Clear cell sarcoma (CCS) is an ultra-rare cancer defined by EWSR1-CREB gene family fusions with clinical outcomes that range from indolent to chemotherapy-refractory metastatic disease. Through multi-omic profiling of primary, recurrent and metastatic tumours and cell lines, we show that CCS is more genomically complex than previously recognised. Beyond the fusion, tumours acquire chromoplexy, chromothripsis and an intermediate aneuploidy burden, with ongoing subclonal diversification. Recurrent events include chromosome17q gain and inactivation of the MYC antagonist MGA. Enriched transcriptional signatures of chromosomal instability,17q gain, 9p21.3 loss and TERT alteration each double the hazard of death, supporting a new molecular based CCS risk stratification framework at diagnosis. Transcriptomes converge on a MYC-driven ribosome biogenesis programme, a previously unrecognised therapeutic vulnerability. These findings address a central paradox of CCS, a shared oncogenic identity with divergent clinical fate, implicating tolerated aneuploidy and chromosomal diversification as candidate determinants of progression.", "authors": "Farswan, A.; Davies, C.; Krzeciesa, D.; Yu, B.; Chao, W.; Lin, R.; Ye, H.; Butters, T.; Hapitoglu, E.; Chain, B. M.; Haefliger, S.; Tavares, L. S. P. D. S.; Yang, S.; Bunkum, A.; Zaidi, R.; Hames-Fathi, S.; Moussa, H.; Nur, S.; Hughes, D.; Vajipuri, S.; Zaccaria, S.; Ahmed, M.; Amary, F.; Tirabosco, R.; Steele, C. D.; Waise, S.; Lesluyes, T.; Brandts, C.; Glimm, H.; Frohling, S.; Kindler, T.; Mogler, C.; Baude-Muller, A.; Baumhoer, D.; Loo, P. V.; Flanagan, A. M.; Strauss, S. J.; Chudasama, P.; Bauer, S.; Pillay, N.", "date": "2026-11-23", "source": "medrxiv", "journal": "preprint", "if": null, "score": 0.5828, "score_semantic": 0.5828, "score_lexical": 1.0, "matched": ["chromosomal instability", "aneuploidy", "cancer"]}, {"id": "https://doi.org/10.1038/s41467-026-79621-3", "title": "Autosomal dosage compensation in aneuploidy and cancer involves transcriptional burst regulation.", "abstract": "Aneuploidy, resulting from whole-chromosome or segmental gains and losses, is generally detrimental to organismal fitness and is strongly associated with tumorigenesis. While sex chromosome aneuploidies are relatively well tolerated due to dedicated allelic dosage compensation mechanisms, the existence of comparable regulatory processes for autosomes remains debated. Here, we investigate transcriptional responses to autosomal aneuploidy and identify widespread dosage compensation across affected chromosomes. Using high-sensitivity allele-resolved single-cell RNA sequencing of monoclonal cell expansions spanning diverse ploidies and degrees of aneuploidy, we uncover consistent transcriptional compensation of both chromosomal gains and losses. This response operates in a region-specific manner across both complete and segmental aneuploidies, revealing an unexpected flexibility in dosage regulation. We show that chromosome losses are compensated through increased transcriptional burst frequency from the remaining allele. Complementary proteomics analyses demonstrate additional buffering at the protein level, resulting in a substantial, though still incomplete, restoration of stoichiometric balance across autosomal aneuploid chromosomes for both copy number gains and losses. Analyses of cancer transcriptomes confirm that compensatory mechanisms are active in human tumours. Together, our findings establish dosage compensation as a genome-wide and dynamic response to gene dose imbalance. This mechanism extends beyond sex chromosomes, supports transcriptional homeostasis, and represents a fundamental and evolutionarily conserved mode of gene regulation active across species and in aneuploid cancer cells.", "authors": "Papanicolaou N, Wettersten S, Maia G, Lentini A, Reinius B", "date": "2026-Nov-24", "source": "PubMed", "journal": "Nature communications", "if": 14.7, "score": 0.5693, "score_semantic": 0.5693, "score_lexical": 1.0, "matched": ["aneuploidy", "cancer"]}, {"id": "https://www.biorxiv.org/content/10.64898/2026.11.24.769040", "title": "Dynamic Transcription Factor Coupling Shapes Adaptive Enhancer Programs Driving Tumour Cell Heterogeneity and Growth", "abstract": "Tumour cells are inherently plastic and develop clonal heterogeneity early, laying the foundation for future invasion, metastasis, and resistance to therapy. The molecular basis of these early adaptations remains incompletely defined. Using inducible Apc deletion in mouse intestinal stem cells to mimic the most common initiating event in sporadic colorectal cancer (CRC), we show that cellular heterogeneity and adaptability in early adenomas reflect tumour-specific transcription factor (TF) activities that establish dynamic epigenetic programs. Enhancer profiles and single-cell epigenomes and transcriptomes reveal cooperative partnering between SOX17, which is selectively induced in adenomas, and constitutively active {beta}-catenin. This cooperation activates adenoma-specific enhancers and generates clones with distinct gene-expression states that maintain stem cells in some populations and activate cell motility genes at the invasive front. These early epigenetic and cell states persist in distinct cellular clusters in advanced human CRCs. Loss of SOX17 attenuates target enhancers and associated genes, particularly those related to cell motility, and restricts adenoma growth. Accounting for incomplete adenoma eradication, however, other SOX17 target genes remain active by engaging alternative enhancers. Thus, epigenetic adaptability arises early in transformation, circumvents tumour cell vulnerability to TF perturbations, and supports cellular heterogeneity, plasticity, and malignant processes well into cancer progression. These findings have important implications for tumour evolution, treatment resistance, and approaches to develop new therapies.", "authors": "Sharma, S.; Lorzadeh, A.; Ye, G.; Bonheur, M.; Sanchez, E.; Valenzuela, J.; Jadhav, U.", "date": "2026-11-26", "source": "biorxiv", "journal": "preprint", "if": null, "score": 0.5656, "score_semantic": 0.5656, "score_lexical": 0.7798, "matched": ["clonal evolution", "cancer"]}, {"id": "https://www.biorxiv.org/content/10.64898/2026.11.13.766382", "title": "Monitoring cancer evolution under iatrogenic selection pressure by cellular liquid biopsy.", "abstract": "Cell-free liquid biopsy (LB) provides information about real-time tumor burden in cancer patients. In contrast, cellular LB can resolve the co-occurrence of actionable mutations within individual CTCs and their clonal architecture, revealing emerging treatment opportunities, information increasingly needed as the number of available drugs grows. Here, we describe a case with repeated blood sampling and CTC analysis using a single-cell-adapted IMPACT assay (scIMPACT). We observed therapeutically relevant alterations and clonal shifts arising in response to selected therapies. Applied systematically, such analyses have the power to uncover cellular adaptations to therapy-induced selection pressures and enable flexible treatment adjustments to evolving disease.", "authors": "Chaiban, C.; Roth, J.; Varadarajan, A. R.; Grote, J.; Dechand, V.; Ragg, T.; Gähr, R.; Utpatel, K.; Dietmaier, W.; Seitz, S.; Warfsmann, J.; Klein, C. A.; Czyz, Z. T.", "date": "2026-11-24", "source": "biorxiv", "journal": "preprint", "if": null, "score": 0.5616, "score_semantic": 0.5616, "score_lexical": 1.0, "matched": ["tumor evolution", "clonal evolution", "cancer"]}, {"id": "https://www.biorxiv.org/content/10.64898/2026.11.25.769087", "title": "Learning the Malignant Transformation of Lung Adenocarcinoma Cells Using Explainable AI", "abstract": "Tumor evolution in lung adenocarcinoma (LUAD) drives drug resistance and disease progression, yet the cellular transitions underlying the malignant transformation of cells remain poorly understood. Comparing this progression of cancer cells across patients is challenging owing to substantial inter-patient cell heterogeneity. Here, based on single-nucleus RNA sequencing (snRNA-seq) data of 227 patients with LUAD including 422,727 tumor cells, we conducted a comprehensive investigation of tumor cell progression and developed Global Tumor Time (GTT), a continuous measure of tumor cell progression across patients. GTT provided a scalable and biologically meaningful metric of tumor progression that aligned with clinicopathological, transcriptomic and spatial characteristics of malignancy and demonstrated robust prognostic performance (C-index = 0.60), which was further validated in two external datasets comprising snRNA-seq (C-index = 0.66) and bulk RNA sequencing (C-index = 0.61). Using explainable AI to investigate the molecular correlates of GTT, we identified two distinct transcriptional programs associated with early and late progression states. These findings establish a scalable and interpretable framework for reconstructing malignant cell transformation across patients and allow for investigating the biology of tumor progression at single-cell resolution.", "authors": "Klingler, D.; Bergmayr, L.; Schleich, K.; Jamshidi Idaji, M.; Chimal Calderon, E.; Mochmann, L. H.; Zhdanovich, Y.; Engelhardt-Schott, F.; Keyl, J.; Mock, A.; Mueller, K.-R.; Klauschen, F.; Jurmeister, P.; Keyl, P.", "date": "2026-11-26", "source": "biorxiv", "journal": "preprint", "if": null, "score": 0.5585, "score_semantic": 0.5585, "score_lexical": 0.8374, "matched": ["tumor evolution", "cancer"]}, {"id": "http://arxiv.org/abs/2611.35935v1", "title": "The Biophysics of Cancer-Microbe Interfaces: Current Understanding and Open Frontiers", "abstract": "The microbiome, a natural consortium of bacteria and other microorganisms, plays a fundamental role in ecosystem functioning and human health. Increasingly recognized as a core component of the tumor microenvironment, it has recently been incorporated into the Hallmarks of Cancer. Yet, understanding of this active-active system remains largely biomolecular, while the biophysical interactions and reciprocal feedback mechanisms between cancer and microbes remain poorly understood. In this review, we explore tumor-associated microbiomes through the lens of microbial active matter, examining their structural, geometric, and biomechanical properties potential functions. Spanning prevalent cancer types, we catalogue diverse cancer-microbe ecosystems, highlighting prevalent phenotypes, collective behaviors, self-organization across spatial and temporal scales, as well as the microbial influence on tumor and extracellular matrix dynamics. We investigate the hypothesis that microbes and cancer interact, engaging in reciprocal biomechanical feedback that shape the emergence and evolution of oncological traits. We further propose testable hypotheses and upcoming research directions, including those in author's laboratory. Finally, we discuss how structural and functional properties emerge from these interactions and explore the potential of machine learning to interrogate this complex, data-rich landscape. By integrating biomolecular insights with physics-based approaches, this review establishes a conceptual framework for understanding the mechano-adaptive functions of cancer-microbiome interfaces. This perspective complements traditional molecular approaches, paving the way for predictive mechanistic models and new translational opportunities in the diagnosis, prevention, and treatment of microbiome-associated cancers.", "authors": "Juan Pablo Carmona-Almazán, Anupam Sengupta", "date": "2026-11-26", "source": "arXiv", "journal": "preprint", "if": null, "score": 0.5513, "score_semantic": 0.5513, "score_lexical": 0.9496, "matched": ["tumor evolution", "cancer"]}, {"id": "https://www.biorxiv.org/content/10.64898/2026.11.17.766760", "title": "Deep Learning Prediction of DNA Damage Response Protein Signaling from H&E Histopathology and Reverse-Phase Protein Arrays in Pan-Gynecologic and Breast Cancers", "abstract": "Defects in homologous recombination and the DNA damage response (DDR) make gynecologic and breast tumors sensitive to platinum chemotherapy and PARP inhibitors, but identifying them requires costly genomic testing that reads permanent genomic scars rather than current pathway activity. Routine hematoxylin and eosin (H&E) slides are available for nearly every patient. This project asked whether H&E morphology carries information about functional DDR protein signaling across five cancer types in a single model. We matched 1,673 diagnostic whole-slide images from The Cancer Genome Atlas (TCGA) to Level 4 reverse-phase protein array (RPPA) data for 1,527 patients with breast (BRCA, n = 858), endometrial (UCEC, n = 403), cervical (CESC, n = 146), ovarian (OV, n = 72), and uterine carcinosarcoma (UCS, n = 48) tumors. Slides were tiled at 0.5 m/px and Macenko-normalized, yielding 20.4 million tiles. Tiles were embedded with two frozen pathology foundation models, UNI2-h and Virchow2. A gated attention-based multiple instance learning (ABMIL) network jointly regressed six RPPA pathway scores, including a DNA_damage composite of 11 DDR proteins. Performance was assessed by out-of-fold Spearman correlation under 5-fold, cancer-type-stratified, site-grouped cross-validation and compared against a baseline that predicts each patient's cancer-type mean. Predicted DNA_damage correlated with measured values ({rho} = 0.43 for both encoders) and exceeded the cancer-type baseline ({rho} = 0.31; {Delta} {rho} = +0.13). The signal held within cancer types (within-type {rho} = 0.29 for UNI2-h, 0.30 for Virchow2). With the original UNI encoder, it survived site-held-out folds with residualized targets (within-type {rho} = 0.26), and it vanished when targets were shuffled within cancer type (within-type {rho} [&le;] 0.00 for all three encoders). All six pathway scores were predicted above baseline; Cell_cycle was strongest ({rho} {approx} 0.59). In interpretability analyses, the top 10 attention tiles per slide contained more tumor (+1.8 SD), larger tumor nuclei (+1.0 to +1.3 SD), and fewer lymphocytes (-0.6 SD) than the bottom 10 tiles; 13 of 14 morphometric features differed (q < 0.05). Attention agreed with Integrated Gradients (median {rho} {approx} 0.70). Routine H&E contains a moderate, reproducible signal of DDR protein abundance beyond cancer type, concentrated in tumor-dense regions with enlarged nuclei. Separating this signal from proliferation and predicting phosphorylated CHK1 and CHK2 directly are the next steps toward a functional, slide-based DDR biomarker.", "authors": "Lane, S. P.; Zou, Y. S.", "date": "2026-11-25", "source": "biorxiv", "journal": "preprint", "if": null, "score": 0.5441, "score_semantic": 0.5441, "score_lexical": 0.8943, "matched": ["histopathology", "cancer"]}, {"id": "https://www.biorxiv.org/content/10.64898/2026.11.24.769016", "title": "Tumour-Associated Extracellular Vesicles Carry Extrachromosomal DNA and Influence Recipient Cell Phenotypes", "abstract": "Extrachromosomal circular DNA (ecDNA) is a key driver of oncogene amplification, tumour evolution, and therapeutic resistance. Extracellular vesicles (EVs) are nanoscale membrane bound structures released by cells into the extracellular space. These vesicles play important roles in modulating tumor microenvironment and immune responses via transferring biomolecular cargos between donor and recipient cells. Although recent studies have reported the presence of DNA in EVs, whether extracellular vesicles (EVs) can transport and spread extrachromosomal circular DNA (ecDNA) remains unknown. Here, we first investigated whether tumor-derived EVs can carry ecDNA and then, explored its influence on behaviours of recipient cells. In brief, EVs were isolated from the ecDNA-positive colorectal cancer cell line COLO320DM and characterised by nanoparticle tracking analysis, their identity was confirmed by the expression of the EV markers CD81 and Alix. The presence of genomic DNA in the EV fractions was analysed by PCR. Confocal microscopy further demonstrated the uptake of EV-associated DNA by recipient cells. Importantly, long-read Oxford Nanopore sequencing analysis of EV-associated DNA identified MYC-containing ecDNA, providing evidence of a link between oncogenic ecDNA and tumour-derived EVs. Functionally, prolonged exposure to COLO320DM-derived EVs reduced surface HLA-ABC expression in HL60 cells, suggesting that EVs may affect antigen presentation and immune recognition. In HeLa cells, treatment with COLO320DM-derived EVs increased cell mobility and migration. Notably, in colony formation assays, exposed HeLa cells did not form discrete colonies; instead, they showed a dispersed growth pattern extending into the surrounding area. In sum, these findings provide evidence that tumor-derived EVs carry oncogenic ecDNA, and suggest tumor-derived EVs may contribute to cell-cell communication and influence recipient cell behaviour, highlighting a potential role for EV-associated ecDNA in cancer progression.", "authors": "Poursani, E. M.; Delavari, B.; Pham, V. V.; Zajmi, B.; Ehteda, A.; Baum, J.; Vittorio, O.", "date": "2026-11-26", "source": "biorxiv", "journal": "preprint", "if": null, "score": 0.5234, "score_semantic": 0.5234, "score_lexical": 0.7027, "matched": ["tumor evolution", "cancer"]}, {"id": "https://www.biorxiv.org/content/10.64898/2026.06.22.733692", "title": "Genome-wide Cell-free DNA Fragmentation Profiling at Transcription Start Sites Detects Cancer Without Cancer-Type-Specific Region Selection", "abstract": "Accurate discrimination between healthy individuals and patients with cancer using minimally invasive liquid biopsies could improve cancer diagnosis and monitoring. Circulating cell-free DNA (cfDNA) is a promising biomarker, since its fragmentation patterns reflect chromatin organization at regulatory regions such as transcription start sites (TSSs). Classification approaches typically rely on hypothesis-driven selection of genomic regions based on literature or external tissue data. They thereby assume that tumor-derived cfDNA carries the diagnostic signal, potentially overlooking a systemic, genome-wide shift in the cfDNA pool. We present a data-driven framework that selects TSSs directly from cfDNA sequencing data, with every modeling choice made within nested cross-validation. For breast and colorectal cancer, it reached an AUROC of 0.966, against 0.891 for tumor-specific chromatin accessibility regions, 0.666 for gene-expression regions and 0.673 for aneuploidy-based ichorCNA. Across seven cancer types it reached 0.969, and 0.95 for cancer types left out of training. On an additional hepatocellular carcinoma dataset, the AUROC was 0.74, while both hypothesis-driven baselines performed at chance. The model's discriminatory signal is spread over thousands of TSSs and may reflect the cellular origin of cfDNA. These results support data-driven locus selection as an alternative to cancer-type-specific region sets for cfDNA-based cancer detection.", "authors": "Pronk, B.; Makrodimitris, S.; Wilting, S.; Reinders, M.", "date": "2026-11-27", "source": "biorxiv", "journal": "preprint", "if": null, "score": 0.5216, "score_semantic": 0.5216, "score_lexical": 0.992, "matched": ["aneuploidy", "cancer"]}, {"id": "https://www.medrxiv.org/content/10.64898/2026.11.24.26368523", "title": "The cellular neighbourhoods of adult gliomas and their clinical associations", "abstract": "Glial tumours are the most common primary malignant brain tumours in adults and comprise molecularly and histologically distinct entities with diverse outcomes. Despite this diversity, they arise within a shared anatomical environment, suggesting that common organisational principles may shape tumour heterogeneity. However, how cellular states are organised across gliomas and whether this organisation relates to clinical outcomes remains unclear. To that end, we generated a single-cell resolution spatial transcriptomic atlas of 2.6 million cells from 275 patients spanning IDH-wildtype glioblastoma, IDH-mutant and chromosome 1p/19q codeleted oligodendroglioma, IDH-mutant astrocytoma and ependymoma. Across diagnoses, we show how heterogeneous tumour cell states are spatially organised into recurrent neighbourhoods with distinct immune and glial composition, which in turn assemble into a higher-order architecture. Among these cellular neighbourhoods, some, such as the astrocyte-like (AC-like), are conserved across entities, whereas others segregate by clinicopathological parameters. AI-powered histopathology further reveals selective association of neighbourhoods within histological clusters, providing a link between molecular spatial organisation to routine H&E morphology. In astrocytoma, neighbourhood abundance is associated with patient survival independently of WHO grade, with AC-like enrichment linked to favourable outcomes. Same-cell high-plex spatial transcriptomics and multiplexed protein imaging in an independent astrocytoma cohort validated these neighbourhoods and further confirmed enrichment of oligodendrocytes within the TBI neighbourhood. Collectively, our findings reveal that glial tumours are spatially encoded through recurrent multicellular neighbourhoods across different molecular entities, showing clinical relevance beyond conventional histology and providing a foundation for analogous investigation across cancer types.", "authors": "Mathioudaki, A.; Rutz, S.; Seferbekova, Z.; Rukhovich, G.; Ritter, M.; Popova, E.; Calafato, D.; Schinkewitsch, S.; Hinz, F. E.; Mahlknecht, P. D.; Ippen, F. M.; Luo, H.; Koeberer, N. R.; Wilhelm, N.; Bortolomeazzi, M.; Tang, Y.; Patel, A.; Sant, P.; Mallm, J.-P.; Odom, D. T.; Herold-Mende, C.; Ratliff, M.; Etminan, N.; Krieg, S.; Bunse, L.; Platten, M.; Wick, W.; Wick, A.; von Deimling, A.; Dietrich, S.; Sahm, F.; Suwala, A. K.; Gerstung, M.", "date": "2026-11-25", "source": "medrxiv", "journal": "preprint", "if": null, "score": 0.5169, "score_semantic": 0.5169, "score_lexical": 0.5986, "matched": ["histopathology", "cancer"]}, {"id": "https://doi.org/10.1158/0008-5472.CAN-26-1365", "title": "Pretreatment Histopathology-Based Tumor Microenvironment Modeling Predicts Treatment-Specific Objective Responses in Non-small Cell Lung Cancer.", "abstract": "Accurate prediction of treatment response remains challenging in cancer. To facilitate response prediction in non-small cell lung cancer (NSCLC), we developed PRISM, an interpretable multiscale graph-learning framework for estimating treatment-specific objective response from pretreatment H&E whole-slide images. PRISM integrated multiresolution tissue representations with a cell-level tumor microenvironment (TME) hypergraph, thereby treating higher-order microenvironmental organization as a learnable component of treatment-response prediction. Samples from 7,082 patients from four Chinese centers were screened. PRISM was evaluated across treatment specific cohorts receiving targeted therapy (T), EGFR-targeted therapy (T_EGFR), immune checkpoint inhibitor-based therapy (ICI), chemoimmunotherapy (CI), and chemotherapy (C) using patient-level internal cross-validation, independent multicenter external validation, and prospective silent validation. PRISM predicted early objective responses across prespecified systemic therapies in NSCLC. In comparison to 18 established multiple-instance learning and computational pathology baseline models, PRISM remained competitive, with numerical advantages in selected tasks. Multiscale attribution and exploratory H&E-derived TME analyses provided spatial context for model predictions. Overall, PRISM offers a morphology-based framework for estimating early response to prespecified systemic therapies and warrants further prospective multicenter evaluation.", "authors": "Pan L, Nie C, Nie D, Xie B, Song Q, Xiao L, Li Q, Qian J, Hu F, Peng X, Yang Y, Chen Z, Wang X, Liang Q, Liu Y, Xiao D", "date": "2026-Nov-19", "source": "PubMed", "journal": "Cancer research", "if": 11.2, "score": 0.503, "score_semantic": 0.503, "score_lexical": 0.805, "matched": ["histopathology", "cancer"]}, {"id": "https://www.biorxiv.org/content/10.64898/2026.11.20.768122", "title": "A hidden mitotic vulnerability emerges from BCAT1 redox-motif disruption in Ewing sarcoma", "abstract": "Cancer cells must keep oxidative stress and chromosome-segregation errors within tolerable limits to sustain rapid proliferation. Because redox homeostasis supports faithful chromosome segregation, disrupting redox-dependent mitotic safeguards could drive chromosomal instability (CIN) beyond cell tolerance and suppress tumor growth. Here, we investigated whether selectively disrupting redox-dependent safeguards could uncouple oxidative-stress adaptation from faithful chromosome segregation, exposing a therapeutic vulnerability at the interface of metabolic regulation and genome maintenance. We used Ewing sarcoma (EwS) as a model because it combines low genomic complexity with elevated oxidative stress and limited redox-buffering capacity. A survival analysis of cell-cycle-associated genes prioritized branched-chain amino acid transaminase 1 (BCAT1), whose high expression was associated with adverse outcomes in both primary and relapsed EwS. Functional genomics analyses revealed that BCAT1 is transcriptionally regulated by the EwS-specific EWSR1::FLI1 fusion oncoprotein through a distal enhancer-like GGAA microsatellite. Using prime-edited endogenous alleles and isogenic cell models, we found that disrupting BCAT1 redox-active CXXC motif increased sensitivity to oxidative stress and impaired recovery from it. Motif disruption also caused chromosome-segregation defects and DNA damage, reduced three-dimensional growth, and suppressed tumor formation and metastasis in vivo. By contrast, catalytic inactivation had limited effects. Although acute BCAT1 protein depletion reduced proliferation and tumor formation, constitutive BCAT1 knockout cells remained viable in culture and reduced tumor formation less than motif disruption. Mechanistically, CXXC motif disruption reduced casein kinase 2 (CK2) activity and increased Aurora kinase B (AURKB) activity, whereas BCAT1 degradation left CK2 activity unchanged and reduced AURKB activity. The enhanced sensitivity of CXXC-mutant cells to AURKB inhibition suggests a therapeutic vulnerability that could be exploited in BCAT1-wild-type EwS cells through combined CK2 and AURKB inhibition with silmitasertib and barasertib, increasing maximal growth inhibition and lowering the barasertib concentration required to suppress proliferation. Collectively, these findings reveal a mitotic vulnerability associated with BCAT1 redox-motif disruption that is not fully reproduced by protein loss and can be therapeutically exploited using clinically evaluated CK2 and AURKB inhibitors.", "authors": "Li, J.; Geyer, F. H.; Yershova, A.; Marjanovic, L.; Zhu, W.; Cubas, L. d.; Aljakouch, K.; Ong, E. C.; Francois, L.; Surdez, D.; Wachtel, M.; Lego, J.-A. M. T.; Hahnen, N.; Taboas, P.; Gmelin, N.; Man, K.-H.; Autry, R. J.; Schramm, K.; Dirksen, U.; Hartmann, W.; Ohmura, S.; Cidre-Aranaz, F.; Jayavelu, A. K.; Krijgsveld, J.; Dick, T. P.; Radlwimmer, B.; Gruenewald, T. G. P.", "date": "2026-11-24", "source": "biorxiv", "journal": "preprint", "if": null, "score": 0.5028, "score_semantic": 0.5028, "score_lexical": 1.0, "matched": ["chromosomal instability", "CIN", "genomic instability", "genomics", "cancer"]}, {"id": "https://doi.org/10.1158/0008-5472.CAN-26-1527", "title": "DiffDriver Detects Context-Associated Selection of Cancer Driver Genes.", "abstract": "Positive selection of somatic mutations is a driving force for cancer progression. Growing evidence shows that the emergence of a driver mutation in a tumor sample depends on individual-specific contexts, for example environmental exposures or the germline genetic background. Mutations in a driver gene could potentially bring different growth advantages in different contexts, resulting in differential selection of genes in varying contexts. Identifying which contexts modulate selection strength provides critical insights into the selection forces driving tumorigenesis. However, due to the sparsity of somatic mutations and heterogeneous background mutational process across positions and individuals, identification of differential selection has limited power with current statistical tools and is prone to false positives. To address this, we developed a powerful statistical method, DiffDriver, that identifies associations between contexts and selection strength of a driver gene across individuals. DiffDriver accounted for variations of mutation rates across bases and individuals, while taking advantage of functional information of sequences to improve power. In simulations, DiffDriver reduced false positives and boosted power compared to current methods. Multiple individual-level factors created significant heterogeneity in the strength of selection acting on driver genes: 24.3% of driver genes showed differential selection in at least one of the clinical traits studied, and 8.2% of genes had differential selection in different tumor immune subtypes. These results provide insights into the context-associated forces driving cancer evolution.", "authors": "Zhou J, Zhang Q, Song L, He X, Zhao S", "date": "2026-Nov-23", "source": "PubMed", "journal": "Cancer research", "if": 11.2, "score": 0.4924, "score_semantic": 0.4924, "score_lexical": 0.7814, "matched": ["tumor evolution", "cancer"]}, {"id": "https://www.biorxiv.org/content/10.64898/2026.11.25.769294", "title": "Virtual Transcriptomics from Routine Histopathology Reveals Metastasis-Associated Programs and Molecular Risk States in Triple-Negative Breast Cancer", "abstract": "Background: Triple-negative breast cancer (TNBC) is a highly aggressive and biologically heterogeneous disease for which reliable biomarkers of metastatic progression remain limited. Although transcriptomic profiling can reveal clinically important molecular programs, its routine implementation is constrained by cost, tissue availability, and workflow complexity. We hypothesized that metastasis-associated transcriptional states are encoded within routine hematoxylin and eosin (H&E) histopathology and can be recovered using artificial intelligence enabled virtual transcriptomics. Methods: We applied the Path2Space foundation model to infer genome-wide gene expression from treatment-naive TNBC H&E tissue microarrays and identified virtual transcriptomic programs associated with lymph node metastasis. We systematically validated candidate genes across three independent international TNBC cohorts (TCGA-BRCA, SCAN-B, and FUSCC). Candidate genes were evaluated in three independent international TNBC cohorts using experimentally measured RNA sequencing, followed by TNBC-specific co-expression network analysis, molecular subtype characterization, and cross-cohort meta-analysis. Results: Virtual transcriptomic analysis nominated 118 candidate genes associated with nodal status at a nominal discovery threshold; these candidates were subsequently evaluated using experimentally measured transcriptomic data across three independent international TNBC cohorts. Cross-cohort validation converged on a parsimonious two-gene Virtual Metastatic Prediction Score (VMPS) composed of TMEM184A and ZNF57, the only genes that remained significantly associated with nodal metastasis across all four datasets. TMEM184A and ZNF57 represented complementary biological programs: a TMEM184A-centered epithelial remodeling network and a ZNF57-centered KRAB zinc-finger transcriptional regulatory network. These transcriptional modules were biologically coherent and demonstrated reproducible associations with established TNBC molecular subtypes. Across TCGA-BRCA, SCAN-B, and FUSCC, the TMEM184A module showed a pooled OR of 1.44 per SD (95% CI, 1.25-1.67; I2=0%), while the two-gene VMPS showed a pooled OR of 1.58 (95% CI, 1.28-1.94). Moreover, higher VMPS and TMEM184A module activity defined reproducible metastatic risk gradients and enriched for lymph node-positive disease across independent cohorts. Conclusions: AI-enabled virtual transcriptomics transforms routine H&E histopathology into a scalable platform for molecular discovery in TNBC. These findings establish virtual transcriptomics as a scalable discovery framework for recovering biologically interpretable, metastasis associated molecular programs from routine histopathology, with potential applications in precision risk stratification.", "authors": "Suleimenov, A.; Seachrist, D.; Nicolas, M.; Keri, R.; Karaayvaz, M.; Yildirim, M.", "date": "2026-11-27", "source": "biorxiv", "journal": "preprint", "if": null, "score": 0.473, "score_semantic": 0.473, "score_lexical": 1.0, "matched": ["histopathology", "cancer"]}, {"id": "https://www.biorxiv.org/content/10.64898/2026.11.20.768132", "title": "APOBEC3 Activation Drives Epitranscriptomic Remodeling and Clonal Hematopoiesis", "abstract": "Stress and inflammatory cytokine-inducible APOBEC3 (A3) enzymes promote clonal evolution in many malignancies. We identified A3C overexpression in hematopoietic stem and progenitor cells (HSPCs) following spaceflight-associated accelerated aging and in precancer myeloproliferative neoplasms (MPNs). However, the role of A3 in age-associated clonal hematopoiesis (CH) and precancer initiation remains unclear. To investigate the functional hierarchy among A3 enzymes, we performed lentiviral A3B, A3C, A3D, A3F, and A3G overexpression, whole genome, whole transcriptome and single-cell RNA sequencing analyses, and functional HSPC assays. While A3C and A3F induced more C-to-T DNA mutations; A3B, A3C, and A3G deregulated RNA splicing; and all A3 enzymes induced C-to-U RNA edits in HSPCs. In aged HSPCs, A3C overexpression enhanced replating and myeloid lineage skewing in humanized inflammatory niche mouse models typical of CH. Moreover, A3C-induced editing of CH-associated transcripts distinguished MPN from normal HSPCs. Thus, future strategies focused on APOBEC3C inhibition may prevent CH and precancer initiation.", "authors": "van der Werf, I.; Isquith, J.; Klacking, E.; Pham, J.; Engstrom, C.; Ma, W.; Nandi, S. P.; Wu, R.; Katragadda, N.; Wirtjes, K.; Khachatrian, A. A.; Whisenant, T.; Alexandrov, L. B.; Jamieson, C. H. M.", "date": "2026-11-23", "source": "biorxiv", "journal": "preprint", "if": null, "score": 0.4647, "score_semantic": 0.4647, "score_lexical": 0.8862, "matched": ["clonal evolution"]}, {"id": "https://www.biorxiv.org/content/10.64898/2026.11.25.768989", "title": "Human Precision-Cut Kidney Slices as a Translational Platform for Modelling Fibrotic, Inflammatory, Metabolic and Drug-Induced Kidney Injury", "abstract": "Introduction. Chronic kidney disease (CKD) is characterised by progressive fibrosis and inflammation. Preclinical models of these processes translate poorly to human CKD. Animal models are limited by species differences, while two-dimensional cultures and organoids do not reproduce the three-dimensional, multicellular environment of the human kidney. We sought to develop and characterise precision-cut human kidney slices (PCKS) as an ex-vivo platform for studying renal disease and testing therapeutics. Methods. PCKS were prepared from human donor kidneys not utilised for transplantation and cultured in a proprietary bioreactor for up to six days. Tissue integrity, fibrogenesis, inflammation, lipid handling, and drug-induced injury were assessed by histology, digital pathology, secreted protein quantification, mass spectrometry-based lipidomics, and bulk RNA sequencing, with and without pharmacological intervention. Results. PCKS retained native cortical architecture and viability throughout culture. Slices underwent spontaneous, time-dependent fibrogenesis that was enhanced by transforming growth factor beta 1, abrogated by an ALK5 inhibitor, and attenuated by nintedanib but not pirfenidone. Single-fibre digital pathology resolved treatment-dependent changes in collagen content, morphology and architecture. Proinflammatory stimuli induced stimulus-selective cytokine and chemokine secretion through NF-{kappa}B, which was suppressed by an IKK2 inhibitor. Fatty acid treatment reproduced features of fatty kidney disease, including triacylglycerol accumulation and dose-dependent inflammation, while nephrotoxic drugs produced characteristic injury detectable across multiple longitudinal readouts. Conclusions. Human PCKS maintain renal architecture and viability ex-vivo and reproduce fibrotic, inflammatory, metabolic, and toxic responses at transcriptomic, proteomic and lipidomic scales. PCKS provide a physiologically relevant, human-based platform for renal disease modeling and drug discovery.", "authors": "Abbate, G.; Sabater, L.; Reed, L.; Paish, H.; Bragg, C.; Griffiths, N.; Scott, R.; Worthington, S.; Tzortzopoulou, E.; Patterson, L.; Barksby, B.; Burgoyne, R.; Bates, L.; Gruevska, A.; Hall, Z.; Chen, L.; Petitjean, M.; Sheerin, N. S.; Oakley, F.; Mann, D. A.; Mann, J.; Borthwick, L. A.", "date": "2026-11-26", "source": "biorxiv", "journal": "preprint", "if": null, "score": 0.439, "score_semantic": 0.439, "score_lexical": 1.0, "matched": ["digital pathology"]}, {"id": "https://www.medrxiv.org/content/10.64898/2026.11.25.26368955", "title": "A Cost Analysis of 10-Year Versus 20-Year Glass Slide Retention in the Era of Whole Slide Imaging", "abstract": "Background. The Canadian Association of Pathologists recommends keeping glass slides for 20 years, a recommendation made before digital pathology; United States regulation requires 10 years and United Kingdom guidance permits 8 years when the block is kept. Glass is inexpensive to store, whereas digital whole slide images (WSI) incur recurring storage charges, and how often old material is requested has rarely been measured. Methods. A deterministic cost model (2026 Canadian dollars) compared 10- and 20-year rules in illustrative laboratories accessioning 100,000, 500,000, and 750,000 slides/year under three strategies: glass only, glass plus WSI of every slide, and glass plus a hypothetical selective WSI archive. Requests for discarded glass were met by recuts. Because no published data describe second-decade requests, their share was set at an illustrative 0.5%, varied from 0% to 2%, and break-even thresholds were calculated. Off-site glass storage was a secondary analysis. Results. For glass only, the 20-year rule cost less than the 10-year rule only if more than 0.32% of slides were requested at ages 10 to 19 years (or, at 0.5%, if recuts cost more than CAD 14.54 per slide); at 0.5% it was 6.6% to 6.9% cheaper, and at 0.01% 14.6% to 14.9% more expensive. With WSI of every slide, 20-year retention increased annual costs by 35.3% to 36.8% (CAD 153,210/year, academic laboratory). Keeping glass 20 years and WSI 10 years removed this increase. Selective WSI was cheapest only under favourable selection assumptions. Off-site glass storage after the first year added 43% to 62%. Conclusions. Whether a 20-year glass rule costs more than a 10-year rule depends on how often old glass is requested, which is largely unknown; applied to digital images, a 20-year rule added substantial cost unless more than about 1.7% of slides were requested in their second decade. Flexibility in storage rules can allow laboratories to optimize storage for cost and access to diagnostic material.", "authors": "Cecchini, M. J.; Tremblay-LeMay, R.; Beyer, D.; Yousef, G. M.", "date": "2026-11-26", "source": "medrxiv", "journal": "preprint", "if": null, "score": 0.4027, "score_semantic": 0.4027, "score_lexical": 0.6103, "matched": ["digital pathology"]}], "reports": [{"date": "2026-11-30", "label": "Nov 30, 2026", "n": 27}, {"date": "2026-11-23", "label": "Nov 23, 2026", "n": 35}, {"date": "2026-11-16", "label": "Nov 16, 2026", "n": 21}, {"date": "2026-11-09", "label": "Nov 09, 2026", "n": 30}, {"date": "2026-11-02", "label": "Nov 02, 2026", "n": 38}, {"date": "2026-10-26", "label": "Oct 26, 2026", "n": 47}, {"date": "2026-10-19", "label": "Oct 19, 2026", "n": 40}, {"date": "2026-10-12", "label": "Oct 12, 2026", "n": 29}, {"date": "2026-10-05", "label": "Oct 05, 2026", "n": 32}, {"date": "2026-09-28", "label": "Sep 28, 2026", "n": 32}, {"date": "2026-09-21", "label": "Sep 21, 2026", "n": 24}, {"date": "2026-09-14", "label": "Sep 14, 2026", "n": 26}, {"date": "2026-09-07", "label": "Sep 07, 2026", "n": 34}, {"date": "2026-08-31", "label": "Aug 31, 2026", "n": 19}, {"date": "2026-08-24", "label": "Aug 24, 2026", "n": 24}, {"date": "2026-08-17", "label": "Aug 17, 2026", "n": 18}, {"date": "2026-08-10", "label": "Aug 10, 2026", "n": 34}, {"date": "2026-08-03", "label": "Aug 03, 2026", "n": 17}, {"date": "2026-07-27", "label": "Jul 27, 2026", "n": 24}, {"date": "2026-07-20", "label": "Jul 20, 2026", "n": 26}, {"date": "2026-06-26", "label": "Jun 26, 2026", "n": 14}, {"date": "2026-06-19", "label": "Jun 19, 2026", "n": 38}], "prefix": "", "home": "../papers.html"}</script>
+<script>
+(() => {
+  const DATA = JSON.parse(document.getElementById('data').textContent);
+  const papers = DATA.papers;
+  const SHORT = 280;
+  // Slider floor: the pipeline threshold, or lower if older data scored below it
+  const FLOOR = Math.floor(Math.min(DATA.threshold, ...papers.map(p => p.score)) * 100) / 100;
+
+  // ── Persistent per-browser state (stars / read), keyed by paper URL ──
+  const store = {
+    get(k, fallback) {
+      try { const v = localStorage.getItem('papertrail:' + k); return v ? JSON.parse(v) : fallback; }
+      catch { return fallback; }
+    },
+    set(k, v) {
+      try { localStorage.setItem('papertrail:' + k, JSON.stringify(v)); } catch {}
+    },
+  };
+  const starred = new Map(Object.entries(store.get('starred', {})));  // id -> paper snapshot
+  const read    = new Set(store.get('read', []));
+  const saveStars = () => store.set('starred', Object.fromEntries(starred));
+  const saveRead  = () => store.set('read', [...read]);
+
+  const prefs = store.get('prefs', {});
+  const state = {
+    q: '',
+    view: 'all',
+    sort: prefs.sort || 'score',
+    min: FLOOR,
+    sources: new Set(),
+    keyword: null,
+    expanded: new Set(),
+    scope: 'week',        // 'week' = this report, 'all' = every archived week
+    limit: 100,           // cards rendered before "Show more"
+  };
+  const PAGE = 100;
+
+  // ── All-weeks index: loaded on demand from reports/search-index.js ──
+  let ALL = null, loadingAll = false;
+  function loadAll() {
+    if (ALL || loadingAll) return;
+    loadingAll = true;
+    const s = document.createElement('script');
+    s.src = (DATA.prefix || '') + 'search-index.js';
+    s.onload = () => { ALL = window.PAPERTRAIL_INDEX || []; loadingAll = false; render(); };
+    s.onerror = () => {
+      loadingAll = false; state.scope = 'week'; render();
+      $('count').textContent = 'Could not load the all-weeks index (reports/search-index.js).';
+    };
+    document.head.appendChild(s);
+  }
+  const pool = () => state.scope === 'all' && ALL ? ALL : papers;
+
+  // ── Helpers ──
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const scoreVar = s => s >= 0.5 ? 'var(--high)' : s >= 0.35 ? 'var(--mid)' : 'var(--low)';
+  const isPreprint = p => !p.journal || p.journal === 'preprint';
+  const url = p => (p.id && !p.id.startsWith('http')) ? 'https://doi.org/' + p.id : p.id;
+  // Dates come as "2026-09-02", "2026-Sep-02" (PubMed) or just "2026-Sep"
+  const MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+  const dateKey = d => {
+    const m = /^(\d{4})(?:-(\w+))?(?:-(\d+))?/.exec(d || '');
+    if (!m) return 0;
+    const mon = m[2] ? (/^\d+$/.test(m[2]) ? +m[2] - 1 : MONTHS.indexOf(m[2].slice(0, 3).toLowerCase())) : 0;
+    return Date.UTC(+m[1], Math.max(mon, 0), m[3] ? +m[3] : 1);
+  };
+
+  // Keyword highlighting: whole-token matches, longest first
+  const kwRe = DATA.keywords.length
+    ? new RegExp('\\b(' + [...DATA.keywords].sort((a, b) => b.length - a.length).map(reEsc).join('|') + ')\\b', 'gi')
+    : null;
+  function highlight(text) {
+    const parts = [];
+    const res = [kwRe];
+    const q = state.q.trim();
+    if (q.length >= 2) res.push(new RegExp('(' + q.split(/\s+/).map(reEsc).join('|') + ')', 'gi'));
+    // Collect ranges from all regexes on raw text, then merge and escape
+    const ranges = [];
+    for (const re of res) {
+      if (!re) continue;
+      re.lastIndex = 0;
+      let m;
+      while ((m = re.exec(text))) { if (!m[0]) { re.lastIndex++; continue; } ranges.push([m.index, m.index + m[0].length]); }
+    }
+    if (!ranges.length) return esc(text);
+    ranges.sort((a, b) => a[0] - b[0]);
+    const merged = [ranges[0].slice()];
+    for (const r of ranges.slice(1)) {
+      const last = merged[merged.length - 1];
+      if (r[0] <= last[1]) last[1] = Math.max(last[1], r[1]); else merged.push(r.slice());
+    }
+    let i = 0;
+    for (const [a, b] of merged) { parts.push(esc(text.slice(i, a)), '<mark>', esc(text.slice(a, b)), '</mark>'); i = b; }
+    parts.push(esc(text.slice(i)));
+    return parts.join('');
+  }
+
+  const hayCache = new WeakMap();
+  const hay = p => {
+    let h = hayCache.get(p);
+    if (h === undefined) {
+      h = [p.title, p.abstract, p.authors, p.journal, p.source].join(' ').toLowerCase();
+      hayCache.set(p, h);
+    }
+    return h;
+  };
+
+  // ── Filtering ──
+  function filtered() {
+    const terms = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+    let list = state.view === 'starred'
+      ? [...starred.values()]
+      : pool();
+    list = list.filter(p => {
+      if (state.view !== 'starred' && p.score < state.min) return false;
+      if (state.view === 'unread' && read.has(p.id)) return false;
+      if (state.sources.size && !state.sources.has(p.source)) return false;
+      if (state.keyword && !(p.matched || []).includes(state.keyword)) return false;
+      if (terms.length) {
+        const h = hay(p);
+        if (!terms.every(t => h.includes(t))) return false;
+      }
+      return true;
+    });
+    const by = {
+      score: (a, b) => b.score - a.score,
+      date:  (a, b) => dateKey(b.date) - dateKey(a.date) || b.score - a.score,
+      if:    (a, b) => (b.if ?? -1) - (a.if ?? -1) || b.score - a.score,
+    }[state.sort];
+    return [...list].sort(by);
+  }
+
+  // ── Rendering ──
+  const ICON_STAR = '<svg viewBox="0 0 24 24" fill="FILL" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
+  const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+  // Link to the report(s) a paper appeared in, when not the one being viewed
+  const LABELS = Object.fromEntries((DATA.reports || []).map(r => [r.date, r.label]));
+  function weekTag(p) {
+    const weeks = (p.weeks || []).filter(w => w !== DATA.date || state.scope === 'all');
+    if (!weeks.length || (state.scope !== 'all' && state.view !== 'starred')) return '';
+    const [w, ...rest] = weeks;
+    const label = w === DATA.date ? 'This week' : 'Week of ' + (LABELS[w] || w);
+    return `<a class="week-tag" href="${esc((DATA.prefix || '') + w + '.html')}" title="${esc(weeks.map(x => LABELS[x] || x).join(', '))}">${esc(label)}${rest.length ? ` +${rest.length}` : ''}</a>`;
+  }
+
+  function card(p) {
+    const s = p.score ?? 0;
+    const abs = p.abstract || '';
+    const long = abs.length > SHORT;
+    const open = state.expanded.has(p.id);
+    const shown = long && !open ? abs.slice(0, SHORT) + '…' : abs;
+    const ifStr = p.if != null ? ` · IF ${Number(p.if).toFixed(1)}` : '';
+    const authors = p.authors || '';
+    const isStar = starred.has(p.id), isRead = read.has(p.id);
+    const u = url(p);
+    return `
+      <article class="card${isRead ? ' is-read' : ''}" style="--score-color:${scoreVar(s)}" data-id="${esc(p.id)}">
+        <div class="card-top">
+          <a class="title" href="${esc(u)}" target="_blank" rel="noopener">${highlight(p.title || '')}</a>
+          <div class="score-block" title="semantic ${p.score_semantic ?? '–'} · lexical ${p.score_lexical ?? '–'}">
+            <div class="score-pill">${s.toFixed(2)}</div>
+            <div class="score-bar-track"><div class="score-bar-fill" style="width:${Math.min(s * 100, 100)}%"></div></div>
+          </div>
+        </div>
+        <div class="card-meta">
+          <span class="badge${isPreprint(p) ? ' preprint' : ''}">${esc(p.source)}</span>
+          ${!isPreprint(p) ? `<span>${esc(p.journal)}${ifStr}</span>` : ''}
+          <span>${esc(p.date)}</span>
+          <span title="${esc(authors)}">${esc(authors.length > 60 ? authors.slice(0, 60) + '…' : authors)}</span>
+          ${weekTag(p)}
+        </div>
+        <div class="abstract">${highlight(shown)}${long ? `<button class="toggle-btn" data-act="toggle">${open ? 'Show less' : 'Show more'}</button>` : ''}</div>
+        <div class="card-foot">
+          <div class="matched">${(p.matched || []).map(k => `<button class="kw" data-kw="${esc(k)}" title="Filter by this keyword">${esc(k)}</button>`).join('')}</div>
+          <button class="act${isStar ? ' on' : ''}" data-act="star" aria-pressed="${isStar}">${ICON_STAR.replace('FILL', isStar ? 'currentColor' : 'none')}${isStar ? 'Starred' : 'Star'}</button>
+          <button class="act${isRead ? ' read-on' : ''}" data-act="read" aria-pressed="${isRead}">${ICON_CHECK}${isRead ? 'Read' : 'Mark read'}</button>
+          <a class="doi-link" href="${esc(u)}" target="_blank" rel="noopener">Open ↗</a>
+        </div>
+      </article>`;
+  }
+
+  const $ = id => document.getElementById(id);
+
+  function renderChips() {
+    const counts = {};
+    const src = state.view === 'starred' ? [...starred.values()] : pool();
+    src.forEach(p => { counts[p.source] = (counts[p.source] || 0) + 1; });
+    $('sources').innerHTML = Object.keys(counts).sort().map(src =>
+      `<button class="chip" data-src="${esc(src)}" aria-pressed="${state.sources.has(src)}">${esc(src)}<span class="n">${counts[src]}</span></button>`
+    ).join('');
+    const kwCounts = {};
+    src.forEach(p => (p.matched || []).forEach(k => { kwCounts[k] = (kwCounts[k] || 0) + 1; }));
+    $('keywords').innerHTML = DATA.keywords.map(k =>
+      `<button class="chip" data-kw="${esc(k)}" aria-pressed="${state.keyword === k}">${esc(k)}<span class="n">${kwCounts[k] || 0}</span></button>`
+    ).join('');
+  }
+
+  // Filter changes start from the first page again
+  const update = () => { state.limit = PAGE; render(); };
+
+  function render() {
+    const list = filtered();
+    const papersEl = $('papers');
+    if (state.scope === 'all' && !ALL) {
+      papersEl.innerHTML = '<div class="empty">Loading all weeks…</div>';
+    } else if (list.length) {
+      const rest = list.length - state.limit;
+      papersEl.innerHTML = list.slice(0, state.limit).map(card).join('') +
+        (rest > 0 ? `<button class="more-btn" data-act="more">Show ${Math.min(rest, PAGE)} more (${rest} left)</button>` : '');
+    } else {
+      papersEl.innerHTML = `<div class="empty">${state.view === 'starred' && !starred.size
+        ? 'No starred papers yet — star papers to build a reading list. It is saved in this browser.'
+        : 'No papers match these filters.'}</div>`;
+    }
+    const base = state.view === 'starred' ? starred.size : pool().length;
+    const what = state.view === 'starred' ? 'starred papers'
+      : state.scope === 'all' ? `papers across ${(DATA.reports || []).length} weeks` : 'papers';
+    $('count').textContent = `Showing ${list.length} of ${base} ${what}`;
+    $('star-n').textContent = starred.size ? `(${starred.size})` : '';
+    $('export').hidden = state.view !== 'starred' || !starred.size;
+    const dirty = state.q || state.sources.size || state.keyword || state.min !== FLOOR;
+    $('reset').hidden = !dirty;
+    document.querySelectorAll('#view button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === state.view));
+    document.querySelectorAll('#scope button').forEach(b => b.setAttribute('aria-pressed', b.dataset.scope === state.scope));
+    $('scope').hidden = (DATA.reports || []).length < 2;
+    renderChips();
+  }
+
+  // ── Header / footer ──
+  $('meta').textContent =
+    `${papers.length} of ${DATA.total} relevant papers · Past ${DATA.days} days · Generated ${DATA.generated}`;
+  $('footer').textContent = `Generated by PaperTrail · Sources: ${DATA.sources.join(', ')}`;
+  if (DATA.imported) {
+    $('meta').insertAdjacentHTML('afterend',
+      '<div class="imported-note">Recovered from an older report: author lists are shortened.</div>');
+  }
+
+  // ── Week navigation (reports are listed newest first) ──
+  const REPORTS = DATA.reports || [];
+  const here = REPORTS.findIndex(r => r.date === DATA.date);
+  const href = r => (DATA.prefix || '') + r.date + '.html';
+  if (REPORTS.length > 1 && here !== -1) {
+    $('weeks').hidden = false;
+    $('week').innerHTML = REPORTS.map((r, i) =>
+      `<option value="${i}"${i === here ? ' selected' : ''}>${esc(r.label)} · ${r.n} papers${i === 0 ? ' · latest' : ''}</option>`
+    ).join('');
+    $('week').addEventListener('change', e => { location.href = href(REPORTS[+e.target.value]); });
+    const link = (el, r) => r ? (el.href = href(r)) : el.setAttribute('aria-disabled', 'true');
+    link($('prev'), REPORTS[here + 1]);
+    link($('next'), REPORTS[here - 1]);
+    if (here === 0) $('latest').hidden = true; else $('latest').href = DATA.home;
+  }
+
+  // ── Controls ──
+  const min = $('min');
+  min.min = FLOOR;
+  min.value = state.min;
+  $('min-val').textContent = state.min.toFixed(2);
+  $('sort').value = state.sort;
+
+  let t;
+  $('q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value; update(); }, 120); });
+  min.addEventListener('input', e => { state.min = +e.target.value; $('min-val').textContent = state.min.toFixed(2); update(); });
+  $('sort').addEventListener('change', e => { state.sort = e.target.value; store.set('prefs', { ...prefs, sort: state.sort }); update(); });
+  $('view').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    state.view = b.dataset.view; update();
+  });
+  $('scope').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    state.scope = b.dataset.scope;
+    if (state.scope === 'all') loadAll();
+    update();
+  });
+  $('sources').addEventListener('click', e => {
+    const b = e.target.closest('[data-src]'); if (!b) return;
+    const s = b.dataset.src;
+    state.sources.has(s) ? state.sources.delete(s) : state.sources.add(s);
+    update();
+  });
+  const toggleKw = k => { state.keyword = state.keyword === k ? null : k; update(); };
+  $('keywords').addEventListener('click', e => { const b = e.target.closest('[data-kw]'); if (b) toggleKw(b.dataset.kw); });
+  $('reset').addEventListener('click', () => {
+    state.q = ''; $('q').value = '';
+    state.sources.clear(); state.keyword = null;
+    state.min = FLOOR; min.value = state.min; $('min-val').textContent = state.min.toFixed(2);
+    update();
+  });
+  $('export').addEventListener('click', () => {
+    const lines = [...starred.values()].sort((a, b) => b.score - a.score).map(p =>
+      `- [${p.title}](${url(p)})  \n  ${p.authors ? p.authors.split(/[,;]/)[0].trim() + ' et al. · ' : ''}${isPreprint(p) ? p.source : p.journal} · ${p.date}`);
+    const blob = new Blob([`# PaperTrail — starred papers\n\n${lines.join('\n')}\n`], { type: 'text/markdown' });
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'papertrail-starred.md' });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
+  $('papers').addEventListener('click', e => {
+    const kw = e.target.closest('.matched [data-kw]');
+    if (kw) { toggleKw(kw.dataset.kw); return; }
+    const btn = e.target.closest('[data-act]'); if (!btn) return;
+    if (btn.dataset.act === 'more') { state.limit += PAGE; render(); return; }
+    const id = btn.closest('.card').dataset.id;
+    const p = pool().find(x => x.id === id) || papers.find(x => x.id === id) || starred.get(id);
+    const act = btn.dataset.act;
+    if (act === 'toggle') { state.expanded.has(id) ? state.expanded.delete(id) : state.expanded.add(id); }
+    if (act === 'star')   { starred.has(id) ? starred.delete(id) : starred.set(id, { ...p, weeks: p.weeks || [DATA.date] }); saveStars(); }
+    if (act === 'read')   { read.has(id) ? read.delete(id) : read.add(id); saveRead(); }
+    render();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && document.activeElement !== $('q')) { e.preventDefault(); $('q').focus(); }
+    if (e.key === 'Escape' && document.activeElement === $('q')) { $('q').blur(); }
+    const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
+    if (!typing && e.key === '[' && $('prev').href) location.href = $('prev').href;
+    if (!typing && e.key === ']' && $('next').href) location.href = $('next').href;
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
